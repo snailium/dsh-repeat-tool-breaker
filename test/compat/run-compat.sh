@@ -339,24 +339,31 @@ EXPECT_ADVISORY="has failed $FAIL_WARN times in a row" \
 
 # Scenario 5 — the SHELL HTTP BLOCK. A remote fetch from the shell is refused on the
 # first call, never asks, and the denial tells the model what to use instead. The URL
-# is remote on purpose: local addresses are exempt (the fetch tool inherits the SSRF
-# guard and cannot reach them).
+# is remote on purpose: local addresses are exempt from the block, and whether the fetch
+# tool may reach them is the tool's own `allowPrivateHosts` policy (dsh 0.2.2 no longer
+# supplies an SSRF guard of its own).
 echo "=== shell HTTP block (remote fetch refused, tool named) ==="
 EXPECT_DENIAL="SHELL_HTTP_BLOCKED" \
   run_scenario "remote curl is refused" 0 2 \
   MOCK_REPEATS=2 MOCK_COMMAND="curl -s https://weather.gc.ca/historical_data/search_historic_data_e.html"
 
-# Scenario 6 — WEB_FETCH_FILE, the tool every denial above points at. Loopback is refused BY
-# DESIGN (the tool inherits ctx.web's SSRF guard), so the network-free half asserts exactly
-# that: the call is EXECUTED, never refused by the breaker, and reports the guard's own
-# wording. That is the end-to-end proof the tool still registers and still reaches ctx.web.
+# Scenario 6 — WEB_FETCH_FILE, the tool every denial above points at. The network-free half
+# asserts this plugin's OWN host policy with the platform backend selected: the call is
+# EXECUTED, never refused by the breaker, and refused by `allowPrivateHosts: false` with the
+# plugin's own wording. That is the end-to-end proof the tool still registers and still reaches
+# ctx.web, on every dsh line.
+#
+# It used to assert dsh's SSRF wording ("non-public IP address"). That guard is GONE in dsh
+# 0.2.2: 0.2.1's provider resolved the hostname and refused non-public addresses, while 0.2.2's
+# `requestOnce` calls undici directly with no resolution check and no connection pinning. An
+# assertion on it would now measure dsh rather than this plugin — and it fails.
 echo "=== web_fetch_file end to end (the tool the block redirects to) ==="
 rm -rf "$PWD/fetched"
 # The platform backend is NOT the default any more, so this scenario has to ask for it: with
 # curl the same loopback URL would simply be fetched, which is the point of the switch.
-EXTRA_PATCH=$'- id: web-fetch-file\n  config:\n    fetchWithCurl: false' \
-EXPECT_ANY_ERROR=1 EXPECT_TEXT='non-public IP address' \
-  run_scenario "web_fetch_file is executed and inherits the SSRF guard (platform backend)" 0 1 \
+EXTRA_PATCH=$'- id: web-fetch-file\n  config:\n    fetchWithCurl: false\n    allowPrivateHosts: false' \
+EXPECT_ANY_ERROR=1 EXPECT_TEXT='allowPrivateHosts' \
+  run_scenario "web_fetch_file is executed and applies its own private-host policy" 0 1 \
   MOCK_REPEATS=1 MOCK_TOOL=web_fetch_file MOCK_TOOL_ARGS="{\"url\": \"http://127.0.0.1:9/x\"}"
 
 # …and the succeeding half needs the open internet. DNS, not HTTP: a shell fetch is the thing

@@ -232,6 +232,45 @@ gap, and a Save from the new home lands in the profile patch.
 
 ## [Unreleased]
 
+## [0.11.8] - 2026-11-04
+
+### Fixed — `allowPrivateHosts: false` was ignored on the platform backend
+
+The private-host check sat inside the CURL branch only, because the platform backend inherited
+dsh's own SSRF guard. **dsh 0.2.2 removed that guard**: 0.2.1's HTTP provider resolved the
+hostname and refused non-public addresses (`isPublicIpAddress`, "URL hostname … resolves to a
+non-public IP address"), while 0.2.2's `requestOnce` calls `undici.fetch(url)` directly with no
+resolution check and no connection pinning — the guard is absent from every published package
+(`isPublicIpAddress`: 1 package in 0.2.1, 0 in 0.2.2).
+
+So on 0.2.2 `fetchWithCurl: false` + `allowPrivateHosts: false` still fetched `127.0.0.1`, and the
+failure surfaced as `TypeError: fetch failed` from undici. The check now runs BEFORE the backend
+branch, so both backends honour the setting:
+
+    web_fetch_file: 127.0.0.1 is a local address and `allowPrivateHosts` is false
+
+Operationally: the curl backend always applied this plugin's own policy; on dsh 0.2.2 the platform
+backend does too, which is the only policy left now that dsh has none.
+
+### Compatibility — dsh 0.2.2-rc.1
+
+- **The peer range admits 0.2.2**: `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.3-0`. The previous bound
+  (`<0.2.2-0`) is exactly the line 0.2.2 falls outside, so the plugin would have been SKIPPED by
+  the compatibility gate — the same silent failure as 0.2.1. Checked with 0.2.2's own
+  `evaluatePluginCompatibility`: `<0.2.3-0` admits 0.2.2-alpha.3 and 0.2.2-rc.1 and still rejects
+  0.2.3; 0.2.1-rc.2/rc.5 stay admitted.
+- **The contracts the plugin depends on are unchanged in 0.2.2**, read from the shipped sources:
+  `tools.guard()` still appends a synchronous guard whose return value is the denial
+  (`checkGuards` → `const reason = guard(exec)`); `register` still refuses a duplicate name; the
+  `compaction` service is still `super(ctx, "compaction")` with its `context-overflow` arm; the
+  `plugins.row.config` slot and its `${bundle}#${rowId}` key are byte-identical; and
+  `web.fetch({ url }, signal)` keeps its signature.
+- **The seven-scenario compat suite passes on 0.2.2-rc.1**, and an isolated 0.2.2 instance reports
+  `v0.11.8`, `2 total · 2 running`, with both settings cards rendering and each carrying its own
+  Save.
+- The compat scenario that used to assert dsh's SSRF wording now asserts this plugin's OWN policy,
+  so it measures the plugin on every dsh line instead of measuring dsh.
+
 ## [0.11.7] - 2026-10-23
 
 ### Fixed — a crawl of one site's pages was denied as a "repeat", and it cost real data
