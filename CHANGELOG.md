@@ -232,6 +232,34 @@ gap, and a Save from the new home lands in the profile patch.
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-14
+
+### Added — a plugin icon, a per-row icon, and a settings-page README
+
+- **Plugin icon**: `assets/plugin-icon.svg` (a loop-arrow with a red slash), declared as the
+  top-level `icon` in `package.json` and shipped via `assets` in `files`. dsh serves it as a
+  `data:` URL in the Plugins list row, the detail-page header and the component list. It replaces
+  the generic default artwork every un-iconed third-party bundle gets.
+- **Per-row icon**: `assets/fetch-file-icon.svg` exported as `./fetch-file/icon`, so the
+  `web-fetch-file` row draws its own picture; `repeat-tool-breaker` uses the package icon.
+  (The per-row lookup in dsh is the `<specifier>/icon` export; `PluginLocalizedMeta.icon` is the
+  *output* field of `readPluginMeta`, not a locale input.)
+- **Settings-page README**: a curated, user-facing document for the Plugins detail page, selected
+  by locale `meta.detail`: `locale/detail.md` (en) and `locale/detail.zh.md` (zh). It covers the two
+  components, what each setting means, how a denial reads, the `host:` "only unproductive calls"
+  rule, and the supported dsh line. The full developer README stays in the repository.
+
+### Tests
+
+F28 pins the contract, not the picture: the manifest `icon`, `assets`/`locale` in `files`, the
+256 KiB bound, no `<script>` or external `href`/`src` in the SVG, the `./fetch-file/icon` export,
+the exact `meta.detail` values, and that both detail files exist inside the package with a
+heading. 141 unit tests (was 140).
+
+Verified on an isolated dsh 0.3.0-rc.2: the Plugins page renders v0.13.0 with the custom icon and
+the row icon (no default artwork), and the detail page renders the curated README (tables and
+code intact).
+
 ## [0.12.0] - 2026-12-14
 
 ### Breaking — dsh 0.1.x and 0.2.x are no longer supported

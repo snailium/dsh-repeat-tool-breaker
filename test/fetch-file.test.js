@@ -707,3 +707,36 @@ test('F27: a throwing registry probe is not a failure, and a duplicate stands do
   }
   assert.throws(() => registerFetchFileTool(broken, settings), /schema is invalid/)
 })
+
+test('F28: the package declares an icon and a curated detail document, and ships both', async () => {
+  const { readFileSync, statSync } = await import('node:fs')
+  const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+
+  // --- the artwork: package-root `icon`, relative, inside the package, <= 256 KiB, self-contained.
+  // dsh reads it, validates it, and serves the image as a data: URL (app-boot `MAX_ICON_BYTES`).
+  assert.equal(manifest.icon, './assets/plugin-icon.svg')
+  assert.ok(manifest.files.includes('assets'), '`files` must include assets, or the icon is not shipped')
+  const iconUrl = new URL('../assets/plugin-icon.svg', import.meta.url)
+  assert.ok(statSync(iconUrl).size <= 256 * 1024, 'an icon over 256 KiB is rejected by dsh')
+  const icon = readFileSync(iconUrl, 'utf8')
+  assert.match(icon, /^<svg[\s>]/)
+  assert.doesNotMatch(icon, /<script/i, 'the icon is rendered as an image; no script may ride along')
+  assert.doesNotMatch(icon, /\b(?:href|src)\s*=\s*["'](?:https?:|\/\/)/i, 'the icon must be self-contained')
+  // The dedicated `web-fetch-file` row gets its own picture through the `<specifier>/icon` export.
+  assert.equal(manifest.exports['./fetch-file/icon'], './assets/fetch-file-icon.svg')
+  assert.match(readFileSync(new URL('../assets/fetch-file-icon.svg', import.meta.url), 'utf8'), /^<svg[\s>]/)
+
+  // --- the detail document: locale `meta.detail` names a packaged .md, relative to the package root.
+  // A malformed value raises DetailFailure and the README is NOT rendered in its place.
+  assert.ok(manifest.files.includes('locale'), '`files` must include locale, or meta.detail is not shipped')
+  for (const [locale, expected] of [
+    ['en', 'locale/detail.md'],
+    ['zh', 'locale/detail.zh.md'],
+  ]) {
+    const meta = JSON.parse(readFileSync(new URL(`../locale/${locale}.json`, import.meta.url), 'utf8')).meta
+    assert.equal(meta.detail, expected)
+    assert.doesNotMatch(meta.detail, /(^|\/)\.\.(?:\/|$)/, 'meta.detail may not leave the package root')
+    const doc = readFileSync(new URL(`../${expected}`, import.meta.url), 'utf8')
+    assert.match(doc, /^# /, 'the detail document is a markdown document with a heading')
+  }
+})
