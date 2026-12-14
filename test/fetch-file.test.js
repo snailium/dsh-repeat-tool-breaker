@@ -373,7 +373,7 @@ test('F16: the published package still ships its entry point', async () => {
   // The dsh compatibility range has to be machine-readable, and it has to admit the PRERELEASE
   // builds: semver excludes a prerelease unless a comparator in the same set names one, so
   // `>=0.2.0` would have rejected the 0.2.0-rc.2 this plugin was verified against.
-  assert.equal(manifest.peerDependencies?.['@deepseek-ai/dsh'], '^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.3-0')
+  assert.equal(manifest.peerDependencies?.['@deepseek-ai/dsh'], '^0.1.7-rc.2 || >=0.2.0-rc.1 <0.3.1-0')
   // dsh comes from the HOST at runtime; a non-optional peer would make npm/pnpm install a
   // second copy of it into the consumer's tree and pin it in their lockfile.
   assert.equal(manifest.peerDependenciesMeta?.['@deepseek-ai/dsh']?.optional, true)
@@ -396,7 +396,7 @@ test('F17: the published package still ships its browser half', async () => {
   // The dsh compatibility range has to be machine-readable, and it has to admit the PRERELEASE
   // builds: semver excludes a prerelease unless a comparator in the same set names one, so
   // `>=0.2.0` would have rejected the 0.2.0-rc.2 this plugin was verified against.
-  assert.equal(manifest.peerDependencies?.['@deepseek-ai/dsh'], '^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.3-0')
+  assert.equal(manifest.peerDependencies?.['@deepseek-ai/dsh'], '^0.1.7-rc.2 || >=0.2.0-rc.1 <0.3.1-0')
   // dsh comes from the HOST at runtime; a non-optional peer would make npm/pnpm install a
   // second copy of it into the consumer's tree and pin it in their lockfile.
   assert.equal(manifest.peerDependenciesMeta?.['@deepseek-ai/dsh']?.optional, true)
@@ -649,4 +649,61 @@ test('F26: a second registration of web_fetch_file stands down instead of throwi
 
   disposeFirst()
   assert.equal(registered.length, 0)
+})
+
+test('F27: a throwing registry probe is not a failure, and a duplicate stands down', { skip: skipCurl }, () => {
+  const settings = { ...FETCH_FILE_DEFAULTS, fetchWithCurl: true }
+
+  // dsh 0.3.0: `ctx.tools.get()` throws `ToolRegistryUnavailableError` when no root is selected,
+  // and an entry's `apply` runs before any agent scope exists. The probe must not take the entry
+  // down with it — that failure is silent at the row level and only shows up as a missing tool.
+  const registered = []
+  const throwingGet = {
+    tools: {
+      register: (definition) => {
+        registered.push(definition)
+        return () => registered.splice(registered.indexOf(definition), 1)
+      },
+      get: () => {
+        throw new Error('ToolRegistryUnavailableError: no root is selected')
+      },
+    },
+    get: () => undefined,
+  }
+  fetchFileToolState.registered = false
+  const dispose = registerFetchFileTool(throwingGet, settings)
+  assert.equal(registered.length, 1, 'the tool must register even when the probe throws')
+  assert.equal(fetchFileToolState.registered, true)
+  dispose()
+  assert.equal(registered.length, 0)
+
+  // A `register` that refuses the name means another entry owns it: stand down, keep the row, and
+  // report the capability the guard's fail-safe asks about.
+  const duplicate = {
+    tools: {
+      register: () => {
+        throw new Error('tool "web_fetch_file" is already registered')
+      },
+      get: () => undefined,
+    },
+    get: () => undefined,
+  }
+  fetchFileToolState.registered = false
+  assert.doesNotThrow(() => {
+    const noop = registerFetchFileTool(duplicate, settings)
+    noop()
+  })
+  assert.equal(fetchFileToolState.registered, true, 'another owner still means the capability exists')
+
+  // Any other registration failure is a real problem and must not be swallowed.
+  const broken = {
+    tools: {
+      register: () => {
+        throw new Error('schema is invalid')
+      },
+      get: () => undefined,
+    },
+    get: () => undefined,
+  }
+  assert.throws(() => registerFetchFileTool(broken, settings), /schema is invalid/)
 })

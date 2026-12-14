@@ -232,6 +232,51 @@ gap, and a Save from the new home lands in the profile patch.
 
 ## [Unreleased]
 
+## [0.11.9] - 2026-12-13
+
+### Fixed — the plugin did not register its tool on dsh 0.3.0, and the shell-HTTP block silently stood down
+
+dsh 0.3.0-rc.1 changed what happens when `ctx.tools.get()` is called before a tool root is selected:
+it now **throws** `ToolRegistryUnavailableError` instead of returning `undefined`. An entry's
+`apply` runs before any agent scope exists, so the duplicate-registration probe in
+`registerFetchFileTool` threw on every boot, `apply` failed, and `web_fetch_file` was never
+registered.
+
+The failure was quiet because this plugin's shell-HTTP block has a deliberate fail-safe: it only
+refuses a shell fetch while the replacement tool is actually available. With no tool, the block
+correctly stepped aside — so curl calls simply **ran**, and the compatibility suite's "remote curl is
+refused" scenario saw the page body arrive instead of a denial.
+
+Two changes:
+
+- the probe is now guarded: a throwing `get()` means "cannot see a registration", not "this entry is
+  broken";
+- `register` is the second line of defence: a refusal that says the name is already registered makes
+  this entry stand down, keep its row, and report the capability the other owner provides. Its
+  disposer is a no-op, because the tool is still mounted through that other entry — clearing the flag
+  there would report a replacement that exists as gone. Any other registration error still throws.
+
+### Compatibility — dsh 0.3.0-rc.1
+
+- **Peer range**: `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.3.1-0`. The previous bound (`<0.2.3-0`) excludes
+  every 0.3.0 release, so the compatibility gate would have skipped the plugin. Checked with
+  0.3.0's own `evaluatePluginCompatibility`: `<0.3.1-0` admits 0.3.0-alpha.1 and 0.3.0-rc.1 and
+  still rejects 0.3.1; the 0.2.x line stays admitted.
+- **Session format is still 4**, and the two client packages the card depends on
+  (`dsh-client-ui-settings`, `dsh-client-ui-plugin-manager`) are byte-identical to 0.2.2, so the
+  card contract is unchanged.
+- **The contracts the plugin depends on survive 0.3.0**: `tools.guard()` still appends a synchronous
+  guard, and `checkGuards` now accepts a plain string denial (wrapped as `{ reason }`) as well as a
+  structured one; `tools/post-execute` is still a waterfall over `(exec, result, next)` yielding
+  `{ kind, additionalContexts }` (the code moved to `dsh-tools/lib/shared-*.js`); `agent/pre-step` is
+  unchanged; the `compaction` service and its `context-overflow` arm are unchanged; and
+  `web.fetch({ url }, signal)` keeps its signature.
+- The compat suite's version gate now targets **0.3.x** (it refused a 0.3 tree by design), and its
+  default prefix is `.rtb-compat-030`.
+- Verified: 140 unit tests (F27 pins both 0.3.0 behaviours), the seven-scenario compat suite PASSES
+  on 0.3.0-rc.1, and an isolated 0.3.0 instance reports `v0.11.9`, `2 total · 2 running`, with both
+  settings cards rendering and each carrying its own Save.
+
 ## [0.11.8] - 2026-11-04
 
 ### Fixed — `allowPrivateHosts: false` was ignored on the platform backend

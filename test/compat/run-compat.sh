@@ -22,14 +22,14 @@
 #   npm install --no-audit --no-fund @deepseek-ai/dsh@0.2.0-rc.2
 #   DSH_PREFIX=$DSH_PREFIX ./test/compat/run-compat.sh
 #
-# TARGET: dsh 0.2.x — that is the only line this plugin is tested against now; 0.1.5 and 0.1.7
-# are historical. The version gate below refuses a mismatch rather than silently measuring the
-# wrong dsh, and COMPAT_ALLOW_ANY_VERSION=1 overrides it for a deliberate historical check.
+# TARGET: dsh 0.3.x — that is the only line this plugin is tested against now; 0.1.5, 0.1.7 and
+# 0.2.x are historical. The version gate below refuses a mismatch rather than silently measuring
+# the wrong dsh, and COMPAT_ALLOW_ANY_VERSION=1 overrides it for a deliberate historical check.
 #
 # Environment:
 #   DSH_PREFIX   npm prefix holding node_modules/@deepseek-ai/dsh
-#                (default: .rtb-compat-020 beside this repo, named for the target so a stale
-#                0.1.7 tree cannot be mistaken for it)
+#                (default: .rtb-compat-030 beside this repo, named for the target so a stale
+#                0.2.x tree cannot be mistaken for it)
 #   DSH_BIN      dsh executable (default: $DSH_PREFIX/node_modules/.bin/dsh)
 #   COMPAT_HOME  throwaway DSH_HOME (default: $DSH_PREFIX/home)
 #   MOCK_PORT    port for the mock model (default: 18999)
@@ -50,7 +50,7 @@ DSH_BIN=${DSH_BIN:-$DSH_PREFIX/node_modules/.bin/dsh}
 # --- the target gate ---------------------------------------------------------------------------
 # A version-agnostic prefix plus a version-agnostic script is how you end up reporting a 0.1.7
 # measurement as "0.2.0 compatibility". Pin it.
-COMPAT_TARGET=${COMPAT_TARGET:-0.2}
+COMPAT_TARGET=${COMPAT_TARGET:-0.3}
 if [[ -x "$DSH_BIN" ]]; then
   DSH_VERSION=$("$DSH_BIN" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[^[:space:]]*' | head -1 || true)
   if [[ "$DSH_VERSION" != "$COMPAT_TARGET".* ]]; then
