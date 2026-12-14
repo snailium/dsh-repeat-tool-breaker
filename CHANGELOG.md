@@ -232,6 +232,34 @@ gap, and a Save from the new home lands in the profile patch.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-14
+
+### Breaking — dsh 0.1.x and 0.2.x are no longer supported
+
+The peer range is now **`^0.3.0-rc.1`** — the whole 0.3.x line, from `0.3.0-rc.1` up to but not
+including `0.4.0`. Version 0.11.x stays published for the older lines (0.1.7 and 0.2.x); dsh 0.1.5
+remains served by 0.7.x.
+
+dsh's compatibility gate enforces this, not just npm: on 0.1.x or 0.2.x the plugin is now **skipped**
+rather than mounted. Checked with 0.3.0's own `evaluatePluginCompatibility` against the published
+manifest:
+
+    0.3.0-rc.1   ALLOWED      0.4.0-rc.1   REJECTED
+    0.3.0-rc.2   ALLOWED      0.2.2-rc.5   REJECTED
+    0.3.0        ALLOWED      0.1.7-rc.2   REJECTED
+    0.3.5        ALLOWED
+
+Rationale: since 0.3.0 the plugin registers through the new tool pipeline and the guarded
+`tools.get()` probe (0.11.9), and the lines before it are no longer exercised by the compat suite or
+the card check. A range that claims support for an untested line is a promise the release process no
+longer keeps.
+
+`README.md` now states the same policy, and its compatibility section targets 0.3.x
+(`@deepseek-ai/dsh@0.3.0-rc.2`, archived 0.1.5 output labelled as historical).
+
+Verified on the target line: 140 unit tests, the seven-scenario compat suite PASSES on
+`0.3.0-rc.1` **with no exemption**, and the settings cards render on an isolated 0.3.x instance.
+
 ## [0.11.9] - 2026-12-13
 
 ### Fixed — the plugin did not register its tool on dsh 0.3.0, and the shell-HTTP block silently stood down

@@ -5,22 +5,17 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 
-> ### ⚠️ Supported dsh: `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.1-0`
+> ### ⚠️ Supported dsh: `^0.3.0-rc.1` (the whole 0.3.x line)
 >
-> **0.8.x covers the dsh 0.1.7 line and dsh 0.2.0 (from rc.1, up to but not including 0.2.1).
-> On dsh 0.1.5, install `dsh-repeat-tool-breaker@0.7`.**
-> The same range is declared as a **peer dependency** on `@deepseek-ai/dsh`, so a resolver can
-> see it; it is marked `optional` because dsh is provided by the host at runtime. Note the
-> `0.2.0-rc.1` lower bound rather than `0.2.0`: semver admits a prerelease only when a
-> comparator in the same set names one, so `>=0.2.0` would reject every 0.2.0 rc.
-> 0.1.7 replaced the settings API, so one build cannot register a settings page on both
-> generations — the two are served by two lines rather than by a version probe.
+> **0.12.x supports dsh 0.3.x only — from `0.3.0-rc.1` up to, but not including, `0.4.0`.**
+> dsh 0.1.x and 0.2.x are **no longer supported**: the peer range rejects them, and dsh's
+> compatibility gate will skip the plugin there. For those lines stay on `dsh-repeat-tool-breaker
+> 0.11.x` (which covers 0.1.7 and 0.2.x); on dsh 0.1.5 use `0.7.x`.
 >
-> On dsh 0.1.5, **0.8.x still detects repeats, still blocks shell HTTP and still delivers its
-> advisories** (verified on 0.1.5-rc.2: the advisory persists with this release's message
-> source). The one thing that is lost is the **settings page**, because the Host no longer
-> registers a namespace there and the card needs 0.1.7's client services. Use `@0.7` on
-> 0.1.5 if you want the settings UI.
+> The range is declared as a **peer dependency** on `@deepseek-ai/dsh` — `optional`, because dsh
+> is provided by the host at runtime. The same range is also a claim about what has been verified:
+> 0.3.0-rc.1 and 0.3.0-rc.2 passed the compat suite and the settings-card check, and the 0.3.x line
+> is admitted so the next 0.3.x release does not need a plugin bump just to mount.
 
 Escalating repeat detection for an agent's tool calls. A local
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin
@@ -288,23 +283,19 @@ permanently nonexistent host — 8 times in a row.
 ## Requirements
 
 - Node.js **>= 20** (developed and tested on 22).
-- **dsh `^0.1.7-rc.2 || >=0.2.0-rc.1 <0.2.1-0`** (session format 4), declared as an
-  `optional` **peer dependency** on `@deepseek-ai/dsh` — optional because the host provides
-  dsh, and a non-optional peer would make npm/pnpm install a second copy into the consumer's
-  tree. The dsh 0.1.7 line and dsh 0.2.0 share one build: the Host-half packages this plugin
-  calls (`dsh-tools`, `dsh-web`, `dsh-web-fetch-http`, `dsh-settings`,
-  `dsh-api-settings-controller`) are byte-identical across the two. **The compat suite targets
-  dsh 0.2.x only** — it passes on `0.2.0-rc.2`, and 0.1.7 is historical: it was verified when the
-  settings split landed, `run-compat.sh` now refuses a non-target install unless
-  `COMPAT_ALLOW_ANY_VERSION=1` is set, and its default prefix is named for the target
-  (`.rtb-compat-020`) so a stale 0.1.7 tree cannot be measured by mistake. 0.1.7 removed the
-  imperative settings API and **rejects** the message-source shape
-  that 0.1.5 **requires**, so one build cannot serve both generations: **use 0.7.x on dsh
-  0.1.5**.
+- **dsh `^0.3.0-rc.1`** (session format 4), declared as an `optional` **peer dependency** on
+  `@deepseek-ai/dsh` — optional because the host provides dsh, and a non-optional peer would make
+  npm/pnpm install a second copy into the consumer's tree. **0.12.x supports the 0.3.x line only**;
+  dsh 0.1.x and 0.2.x are no longer supported — the peer range rejects them and dsh's compatibility
+  gate skips the plugin there. Stay on `0.11.x` for 0.1.7 / 0.2.x, and on `0.7.x` for dsh 0.1.5.
+  **The compat suite targets dsh 0.3.x**: it passes on `0.3.0-rc.1` and `0.3.0-rc.2`;
+  `run-compat.sh` refuses a non-target install unless `COMPAT_ALLOW_ANY_VERSION=1` is set, and its
+  default prefix is named for the target (`.rtb-compat-030`) so a stale 0.2.x tree cannot be
+  measured by mistake.
 - A DSH profile that exposes the `tools` service. The settings page additionally needs the
   **web** surface and a profile that mounts `@deepseek-ai/dsh-client-ui-plugin-manager`.
 - One runtime dependency: **`@deepseek-ai/schemastery` (^3.18.4)** — the exported `Config`
-  schema is built with it, and 0.1.7 renders the settings form from that schema (which is why
+  schema is built with it, and dsh renders the settings form from that schema (which is why
   `.volatile()` is required and why 3.18.2 is too old). The browser half additionally requires
   `react` and `@deepseek-ai/dsh-client-ui-primitives`, both **client module-table seeds** the
   platform provides rather than dependencies of this package.
@@ -681,7 +672,7 @@ an implementation detail. The Plugins page renders the *intersection* of two led
 | Browser | a card on the **keyed** `plugins.bundle.config` slot, keyed by the **package** name | `ctx.slots.inject` in `lib/client.js` |
 
 the platform hard-codes its own official cards, so a third-party plugin must bring its own.
-Since **dsh 0.1.7** the namespace is the **loader entry id** and the schema comes from the
+In dsh 0.3.x the namespace is the **loader entry id** and the schema comes from the
 plugin's exported `Config` — `ctx.settings.register` no longer exists, and a `Config` that is
 not on the module's **default export** is invisible to the settings service. A card likewise
 needs `volatile()` fields, or the entry is skipped and nothing renders, with no error anywhere.
@@ -1033,7 +1024,7 @@ so it is not part of CI:
 DSH_NODE_MODULES=/path/to/dsh/node_modules/@deepseek-ai npm run test:pipeline
 ```
 
-### Full-boot compatibility check (targets dsh 0.2.x)
+### Full-boot compatibility check (targets dsh 0.3.x)
 
 `test/compat/` boots a **real** `dsh` of the version under test with this plugin
 mounted as a profile bundle, and drives it with a scripted mock model — no GPU,
@@ -1052,7 +1043,7 @@ occurrence cap — and the two occurrence scenarios neutralise their exit status
 DSH_PREFIX=/tmp/dsh-compat
 mkdir -p "$DSH_PREFIX" && cd "$DSH_PREFIX"
 printf '{"name":"dsh-compat","private":true}\n' > package.json
-npm install --no-audit --no-fund @deepseek-ai/dsh@0.2.0-rc.2
+npm install --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.2
 
 cd <this repo>
 DSH_PREFIX=$DSH_PREFIX ./test/compat/run-compat.sh
@@ -1062,7 +1053,7 @@ It checks what unit tests cannot: that the loader accepts the `dsh.bundle`
 manifest, that the bundle's patch layer mounts the row, that `apply()` runs with
 `inject: ['tools']` satisfied, and that a denial reaches the model as an
 `isError` tool result. Archived reference output, recorded on `@deepseek-ai/dsh`
-0.1.5-rc.2 with a shipped cap of 3:
+0.1.5-rc.2 (an older, no-longer-supported line) with a shipped cap of 3:
 
 ```
 === dsh under test ===
@@ -1156,8 +1147,8 @@ the npm CLI explicitly because Node 22 bundles an older one.
   model or endpoint.
 - **Loads and applies on a real DSH boot**, including as a profile bundle (the
   `dsh.bundle` layer mounts the row by package specifier). Verified on
-  `@deepseek-ai/dsh` **0.1.2-rc.1** (the reference deployment) and
-  **0.1.5-rc.2** (via `test/compat/`, which boots the real CLI and asserts the
+  `@deepseek-ai/dsh` **0.3.0-rc.1** and **0.3.0-rc.2** (via `test/compat/`, which boots the real
+  CLI and asserts the
   denial in the trajectory).
 - **API surface is unchanged between those two versions**: `ToolGuard`,
   `guard()`, the `tools/pre-execute` / `tools/post-execute` signatures,
