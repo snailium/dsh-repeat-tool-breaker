@@ -16,7 +16,7 @@
 # Usage:
 #   DSH_PREFIX=/tmp/dsh-compat
 #   mkdir -p "$DSH_PREFIX" && cd "$DSH_PREFIX"
-#   # `npm init -y` refuses a dot-named directory ("Invalid name: .rtb-compat-020"), and the
+#   # `npm init -y` refuses a dot-named directory ("Invalid name: .rtb-compat-030"), and the
 #   # default prefix is dot-named on purpose, so write the manifest directly.
 #   printf '{"name":"dsh-compat","private":true}\n' > package.json
 #   npm install --no-audit --no-fund @deepseek-ai/dsh@0.2.0-rc.2
@@ -44,7 +44,7 @@ PLUGIN_DIR=$(cd "$HERE/../.." && pwd)
 # The dsh-under-test install lives in a throwaway prefix BESIDE this repo, so a
 # ~300 MB node_modules tree never lands inside the working tree and `git status`
 # stays clean. Point DSH_PREFIX somewhere else to reuse or replace it.
-DSH_PREFIX=${DSH_PREFIX:-$(cd "$PLUGIN_DIR/.." && pwd)/.rtb-compat-020}
+DSH_PREFIX=${DSH_PREFIX:-$(cd "$PLUGIN_DIR/.." && pwd)/.rtb-compat-030}
 DSH_BIN=${DSH_BIN:-$DSH_PREFIX/node_modules/.bin/dsh}
 
 # --- the target gate ---------------------------------------------------------------------------
