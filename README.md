@@ -5,17 +5,18 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 
-> ### ⚠️ Supported dsh: `^0.3.0-rc.1` (the whole 0.3.x line)
+> ### ⚠️ Supported dsh: `>=0.3.0-rc.1 <0.5.0-0` (the 0.3.x and 0.4.x lines)
 >
-> **0.12.x supports dsh 0.3.x only — from `0.3.0-rc.1` up to, but not including, `0.4.0`.**
+> **0.13.x supports dsh 0.3.x and 0.4.x — from `0.3.0-rc.1` up to, but not including, `0.5.0`.**
 > dsh 0.1.x and 0.2.x are **no longer supported**: the peer range rejects them, and dsh's
 > compatibility gate will skip the plugin there. For those lines stay on `dsh-repeat-tool-breaker
 > 0.11.x` (which covers 0.1.7 and 0.2.x); on dsh 0.1.5 use `0.7.x`.
 >
 > The range is declared as a **peer dependency** on `@deepseek-ai/dsh` — `optional`, because dsh
 > is provided by the host at runtime. The same range is also a claim about what has been verified:
-> 0.3.0-rc.1 and 0.3.0-rc.2 passed the compat suite and the settings-card check, and the 0.3.x line
-> is admitted so the next 0.3.x release does not need a plugin bump just to mount.
+> 0.3.0-rc.1, 0.3.0-rc.2 and 0.4.0-rc.1 passed the compat suite and the settings-card check, and
+> each line is admitted so the next 0.3.x / 0.4.x release does not need a plugin bump just to
+> mount.
 
 Escalating repeat detection for an agent's tool calls. A local
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin
@@ -283,15 +284,15 @@ permanently nonexistent host — 8 times in a row.
 ## Requirements
 
 - Node.js **>= 20** (developed and tested on 22).
-- **dsh `^0.3.0-rc.1`** (session format 4), declared as an `optional` **peer dependency** on
-  `@deepseek-ai/dsh` — optional because the host provides dsh, and a non-optional peer would make
-  npm/pnpm install a second copy into the consumer's tree. **0.12.x supports the 0.3.x line only**;
-  dsh 0.1.x and 0.2.x are no longer supported — the peer range rejects them and dsh's compatibility
-  gate skips the plugin there. Stay on `0.11.x` for 0.1.7 / 0.2.x, and on `0.7.x` for dsh 0.1.5.
-  **The compat suite targets dsh 0.3.x**: it passes on `0.3.0-rc.1` and `0.3.0-rc.2`;
-  `run-compat.sh` refuses a non-target install unless `COMPAT_ALLOW_ANY_VERSION=1` is set, and its
-  default prefix is named for the target (`.rtb-compat-030`) so a stale 0.2.x tree cannot be
-  measured by mistake.
+- **dsh `>=0.3.0-rc.1 <0.5.0-0`** (session format 4), declared as an `optional` **peer
+  dependency** on `@deepseek-ai/dsh` — optional because the host provides dsh, and a non-optional
+  peer would make npm/pnpm install a second copy into the consumer's tree. **0.13.x supports the
+  0.3.x and 0.4.x lines**; dsh 0.1.x and 0.2.x are no longer supported — the peer range rejects
+  them and dsh's compatibility gate skips the plugin there. Stay on `0.11.x` for 0.1.7 / 0.2.x,
+  and on `0.7.x` for dsh 0.1.5. **The compat suite targets dsh 0.4.x**: it passes on `0.3.0-rc.1`,
+  `0.3.0-rc.2` and `0.4.0-rc.1`; `run-compat.sh` refuses a non-target install unless
+  `COMPAT_ALLOW_ANY_VERSION=1` is set, and its default prefix is named for the target
+  (`.rtb-compat-040`) so a stale 0.3.x tree cannot be measured by mistake.
 - A DSH profile that exposes the `tools` service. The settings page additionally needs the
   **web** surface and a profile that mounts `@deepseek-ai/dsh-client-ui-plugin-manager`.
 - One runtime dependency: **`@deepseek-ai/schemastery` (^3.18.4)** — the exported `Config`
@@ -1024,7 +1025,7 @@ so it is not part of CI:
 DSH_NODE_MODULES=/path/to/dsh/node_modules/@deepseek-ai npm run test:pipeline
 ```
 
-### Full-boot compatibility check (targets dsh 0.3.x)
+### Full-boot compatibility check (targets dsh 0.4.x)
 
 `test/compat/` boots a **real** `dsh` of the version under test with this plugin
 mounted as a profile bundle, and drives it with a scripted mock model — no GPU,
@@ -1043,7 +1044,7 @@ occurrence cap — and the two occurrence scenarios neutralise their exit status
 DSH_PREFIX=/tmp/dsh-compat
 mkdir -p "$DSH_PREFIX" && cd "$DSH_PREFIX"
 printf '{"name":"dsh-compat","private":true}\n' > package.json
-npm install --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.2
+npm install --no-audit --no-fund @deepseek-ai/dsh@0.4.0-rc.1
 
 cd <this repo>
 DSH_PREFIX=$DSH_PREFIX ./test/compat/run-compat.sh
@@ -1147,7 +1148,7 @@ the npm CLI explicitly because Node 22 bundles an older one.
   model or endpoint.
 - **Loads and applies on a real DSH boot**, including as a profile bundle (the
   `dsh.bundle` layer mounts the row by package specifier). Verified on
-  `@deepseek-ai/dsh` **0.3.0-rc.1** and **0.3.0-rc.2** (via `test/compat/`, which boots the real
+  `@deepseek-ai/dsh` **0.3.0-rc.1**, **0.3.0-rc.2** and **0.4.0-rc.1** (via `test/compat/`, which boots the real
   CLI and asserts the
   denial in the trajectory).
 - **API surface is unchanged between those two versions**: `ToolGuard`,

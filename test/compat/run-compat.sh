@@ -16,7 +16,7 @@
 # Usage:
 #   DSH_PREFIX=/tmp/dsh-compat
 #   mkdir -p "$DSH_PREFIX" && cd "$DSH_PREFIX"
-#   # `npm init -y` refuses a dot-named directory ("Invalid name: .rtb-compat-030"), and the
+#   # `npm init -y` refuses a dot-named directory ("Invalid name: .rtb-compat-040"), and the
 #   # default prefix is dot-named on purpose, so write the manifest directly.
 #   printf '{"name":"dsh-compat","private":true}\n' > package.json
 #   npm install --no-audit --no-fund @deepseek-ai/dsh@0.2.0-rc.2
@@ -28,7 +28,7 @@
 #
 # Environment:
 #   DSH_PREFIX   npm prefix holding node_modules/@deepseek-ai/dsh
-#                (default: .rtb-compat-030 beside this repo, named for the target so a stale
+#                (default: .rtb-compat-040 beside this repo, named for the target so a stale
 #                0.2.x tree cannot be mistaken for it)
 #   DSH_BIN      dsh executable (default: $DSH_PREFIX/node_modules/.bin/dsh)
 #   COMPAT_HOME  throwaway DSH_HOME (default: $DSH_PREFIX/home)
@@ -44,13 +44,13 @@ PLUGIN_DIR=$(cd "$HERE/../.." && pwd)
 # The dsh-under-test install lives in a throwaway prefix BESIDE this repo, so a
 # ~300 MB node_modules tree never lands inside the working tree and `git status`
 # stays clean. Point DSH_PREFIX somewhere else to reuse or replace it.
-DSH_PREFIX=${DSH_PREFIX:-$(cd "$PLUGIN_DIR/.." && pwd)/.rtb-compat-030}
+DSH_PREFIX=${DSH_PREFIX:-$(cd "$PLUGIN_DIR/.." && pwd)/.rtb-compat-040}
 DSH_BIN=${DSH_BIN:-$DSH_PREFIX/node_modules/.bin/dsh}
 
 # --- the target gate ---------------------------------------------------------------------------
 # A version-agnostic prefix plus a version-agnostic script is how you end up reporting a 0.1.7
 # measurement as "0.2.0 compatibility". Pin it.
-COMPAT_TARGET=${COMPAT_TARGET:-0.3}
+COMPAT_TARGET=${COMPAT_TARGET:-0.4}
 if [[ -x "$DSH_BIN" ]]; then
   DSH_VERSION=$("$DSH_BIN" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+[^[:space:]]*' | head -1 || true)
   if [[ "$DSH_VERSION" != "$COMPAT_TARGET".* ]]; then

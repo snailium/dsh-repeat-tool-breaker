@@ -232,6 +232,28 @@ gap, and a Save from the new home lands in the profile patch.
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-27
+
+### Compatibility — dsh 0.4.0-rc.1
+
+- **Peer range admits 0.4.x**: `>=0.3.0-rc.1 <0.5.0-0` (0.3.x and 0.4.x, up to but not
+  including 0.5.0). The previous range `^0.3.0-rc.1` excludes every 0.4.0 release, so dsh's
+  compatibility gate would have **skipped** the plugin on 0.4.0. Checked with 0.4.0-rc.1's own
+  `evaluatePluginCompatibility`: 0.3.0-rc.2/0.3.5/0.4.0-alpha.3/0.4.0-rc.1/0.4.0/0.4.5 allowed,
+  0.5.0-rc.1 rejected.
+- **Contracts unchanged in 0.4.0**, read from the shipped sources: `tools.guard()` still returns
+  a string denial (or structured), `checkGuards`, `register` (duplicate refusal) and the guarded
+  `get()` probe all keep their shapes; `tools/post-execute` is still the `(exec, result, next)`
+  waterfall; `agent/pre-step` is unchanged; the `compaction` service is still
+  `super(ctx, "compaction")` and `compactIfNeeded(agent, trigger, signal)` keeps its
+  `context-overflow` arm; `web.fetch(request, signal)` is unchanged; session format is still 4;
+  the two client packages the card uses (`dsh-client-ui-settings`, `dsh-client-ui-plugin-manager`)
+  are byte-identical to 0.3.0.
+- **The seven-scenario compat suite passes on 0.4.0-rc.1** (and on 0.3.0-rc.1/rc.2), and an
+  isolated 0.4.0-rc.1 instance renders v0.13.1 with `2 total · 2 running`, both settings cards,
+  the icons and the curated README.
+- The compat suite's default target is now **0.4.x** and its default prefix `.rtb-compat-040`.
+
 ## [0.13.0] - 2026-12-14
 
 ### Added — a plugin icon, a per-row icon, and a settings-page README
