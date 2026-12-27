@@ -236,11 +236,10 @@ gap, and a Save from the new home lands in the profile patch.
 
 ### Compatibility — dsh 0.4.0-rc.1
 
-- **Peer range admits 0.4.x**: `>=0.3.0-rc.1 <0.5.0-0` (0.3.x and 0.4.x, up to but not
-  including 0.5.0). The previous range `^0.3.0-rc.1` excludes every 0.4.0 release, so dsh's
+- **Peer range admits 0.4.0**: `>=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-rc.1 <0.4.1-0` — the 0.3.x line up to (not including) 0.4.0, plus
+  the 0.4.0 line from `0.4.0-rc.1` up to (not including) 0.4.1. The previous range `^0.3.0-rc.1` excludes every 0.4.0 release, so dsh's
   compatibility gate would have **skipped** the plugin on 0.4.0. Checked with 0.4.0-rc.1's own
-  `evaluatePluginCompatibility`: 0.3.0-rc.2/0.3.5/0.4.0-alpha.3/0.4.0-rc.1/0.4.0/0.4.5 allowed,
-  0.5.0-rc.1 rejected.
+  `evaluatePluginCompatibility`: 0.3.0-rc.2/0.3.5/0.4.0-rc.1/0.4.0 allowed; 0.4.0-alpha.3, 0.4.1-rc.1 and 0.5.0-rc.1 rejected.
 - **Contracts unchanged in 0.4.0**, read from the shipped sources: `tools.guard()` still returns
   a string denial (or structured), `checkGuards`, `register` (duplicate refusal) and the guarded
   `get()` probe all keep their shapes; `tools/post-execute` is still the `(exec, result, next)`

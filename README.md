@@ -5,9 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org)
 
-> ### ⚠️ Supported dsh: `>=0.3.0-rc.1 <0.5.0-0` (the 0.3.x and 0.4.x lines)
+> ### ⚠️ Supported dsh: `>=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-rc.1 <0.4.1-0` (the 0.3.x and 0.4.x lines)
 >
-> **0.13.x supports dsh 0.3.x and 0.4.x — from `0.3.0-rc.1` up to, but not including, `0.5.0`.**
+> **0.13.x supports dsh 0.3.x and the 0.4.0 line — `0.3.0-rc.1` up to, but not including, `0.4.0`; and `0.4.0-rc.1` up to, but not including, `0.4.1`.**
 > dsh 0.1.x and 0.2.x are **no longer supported**: the peer range rejects them, and dsh's
 > compatibility gate will skip the plugin there. For those lines stay on `dsh-repeat-tool-breaker
 > 0.11.x` (which covers 0.1.7 and 0.2.x); on dsh 0.1.5 use `0.7.x`.
@@ -15,8 +15,8 @@
 > The range is declared as a **peer dependency** on `@deepseek-ai/dsh` — `optional`, because dsh
 > is provided by the host at runtime. The same range is also a claim about what has been verified:
 > 0.3.0-rc.1, 0.3.0-rc.2 and 0.4.0-rc.1 passed the compat suite and the settings-card check, and
-> each line is admitted so the next 0.3.x / 0.4.x release does not need a plugin bump just to
-> mount.
+> each line is admitted up to the next patch so an unverified release does not need a plugin bump
+> just to mount.
 
 Escalating repeat detection for an agent's tool calls. A local
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH) plugin
@@ -284,7 +284,7 @@ permanently nonexistent host — 8 times in a row.
 ## Requirements
 
 - Node.js **>= 20** (developed and tested on 22).
-- **dsh `>=0.3.0-rc.1 <0.5.0-0`** (session format 4), declared as an `optional` **peer
+- **dsh `>=0.3.0-rc.1 <0.4.0-0 || >=0.4.0-rc.1 <0.4.1-0`** (session format 4), declared as an `optional` **peer
   dependency** on `@deepseek-ai/dsh` — optional because the host provides dsh, and a non-optional
   peer would make npm/pnpm install a second copy into the consumer's tree. **0.13.x supports the
   0.3.x and 0.4.x lines**; dsh 0.1.x and 0.2.x are no longer supported — the peer range rejects
